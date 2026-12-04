@@ -31,8 +31,11 @@ jobs:
           node-version: '26.3.1'
       - name: Install source build dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
-      - name: Lint JavaScript
-        run: node --run lint-js
+      - name: Lint target JavaScript
+        run: >-
+          node --run lint-js --
+          npm/from-local-build.js npm/package-global-libvips.js
+          test/global-libvips.test.cjs test/fixtures/global-libvips.cjs
       - name: Build against global libvips
         run: node --run build
         env:
