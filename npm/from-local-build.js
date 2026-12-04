@@ -7,6 +7,7 @@
 
 const { copyFileSync, cpSync, readFileSync, writeFileSync, appendFileSync } = require('node:fs');
 const { basename, join } = require('node:path');
+const { parseArgs } = require('node:util');
 
 const { buildPlatformArch } = require('../lib/libvips');
 
@@ -27,9 +28,11 @@ See the License for the specific language governing permissions and
 limitations under the License.
 `;
 
+const { values } = parseArgs({ options: { target: { type: 'string' } } });
 const platform = buildPlatformArch();
-const destDir = join(__dirname, platform);
-console.log(`Populating npm package for platform: ${platform}`);
+const target = values.target || platform;
+const destDir = join(__dirname, target);
+console.log(`Populating npm package for target: ${target}`);
 
 // Copy binaries
 const releaseDir = join(__dirname, '..', 'src', 'build', 'Release');
@@ -45,7 +48,7 @@ cpSync(releaseDir, libDir, {
 });
 
 // Generate README
-const { name, description } = require(`./${platform}/package.json`);
+const { name, description } = require(`./${target}/package.json`);
 writeFileSync(join(destDir, 'README.md'), `# \`${name}\`\n\n${description}.\n${licensing}`);
 
 // Copy Apache-2.0 LICENSE

@@ -9,6 +9,7 @@ permissions: {}
 
 jobs:
   release-smoke-test:
+    if: github.repository == 'lovell/sharp'
     name: "${{ github.ref_name }} ${{ matrix.name }}"
     runs-on: ${{ matrix.runs-on }}
     strategy:

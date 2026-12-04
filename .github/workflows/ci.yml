@@ -5,6 +5,7 @@ on:
 permissions: {}
 jobs:
   lint:
+    if: github.repository == 'lovell/sharp'
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -318,6 +319,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   release:
+    if: github.repository == 'lovell/sharp'
     permissions:
       contents: write
       id-token: write

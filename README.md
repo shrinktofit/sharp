@@ -1,3 +1,9 @@
+## global-libvips target
+
+This fork adds a Linux x64 native package linked against globally-installed libvips.
+See [build, artifact consumption and runtime requirements](docs/install-global-libvips.md).
+The package name is provisional; the workflow builds and tests artifacts without npm publishing.
+
 # sharp
 
 <img src="https://sharp.pixelplumbing.com/sharp-logo.svg" width="160" height="160" alt="sharp logo" align="right">
