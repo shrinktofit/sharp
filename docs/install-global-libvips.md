@@ -4,9 +4,10 @@ This target provides the Sharp 0.34.5 native addon dynamically linked against
 externally-installed libvips and GLib. It does not bundle these libraries.
 The Sharp C++ source and JavaScript API remain upstream code.
 
-The package name `@shrinktofit/sharp-linux-x64-global-libvips` is provisional.
-The current workflow only builds, packs and tests local artifacts. It contains
-no npm publishing step and requires no npm write token or OIDC configuration.
+The package name is `@shrinktofit/sharp-linux-x64-global-libvips`. Its publication
+target is public npm.
+Pushes and pull requests only build and test artifacts. A manual workflow run can
+request OIDC publication after the build and runtime regression jobs pass.
 
 ## Runtime requirements
 
@@ -63,6 +64,37 @@ same `./sharp.node` and `./package` subpaths as the upstream native package.
 The override is specific to the matching Sharp source version; other platforms
 continue to use their upstream native packages.
 
-After the final package name and public npm publishing are configured, this local
-file override can become an `npm:` alias with a caret version range. Public
-publishing and OIDC setup are intentionally a separate step.
+Once version 0.34.5 is available on public npm, use this registry alias instead:
+
+```yaml
+overrides:
+  'sharp@0.34.5>@img/sharp-linux-x64': 'npm:@shrinktofit/sharp-linux-x64-global-libvips@^0.34.5'
+
+allowBuilds:
+  sharp: false
+```
+
+## Public npm publishing
+
+The package's publish configuration pins public access and
+`https://registry.npmjs.org/`. No npm write token is stored in this repository.
+
+For a new package, first bootstrap publication with an authenticated maintainer
+account. Then add a GitHub Actions trusted publisher in the package settings:
+
+- Organization or user: `shrinktofit`
+- Repository: `sharp`
+- Workflow filename: `prebuild-global-libvips.yml`
+- Environment: leave empty (the workflow does not select a GitHub environment)
+- Allowed actions: enable direct `npm publish`
+
+Run the `Prebuild global libvips` workflow on the `global-libvips` branch with
+`publish` enabled to release a new version. The publish job downloads the exact
+artifact from the successful build, verifies its checksum and uses OIDC on a
+GitHub-hosted runner. An ordinary push, a pull request, or a manual run with
+`publish` disabled cannot publish.
+
+Before another release, update the source and native package versions together.
+A version already present on npm cannot be published again. A new trusted-publisher
+configuration must complete its first successful publication within npm's
+validation window; see the [npm trusted-publishing documentation](https://docs.npmjs.com/trusted-publishers/).

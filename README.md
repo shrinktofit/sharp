@@ -2,7 +2,7 @@
 
 This fork adds a Linux x64 native package linked against globally-installed libvips.
 See [build, artifact consumption and runtime requirements](docs/install-global-libvips.md).
-The package name is provisional; the workflow builds and tests artifacts without npm publishing.
+The native package is `@shrinktofit/sharp-linux-x64-global-libvips`. Public npm publishing is an explicit manual workflow action after both build and runtime tests pass.
 
 # sharp
 

@@ -10,7 +10,10 @@
   },
   "license": "Apache-2.0",
   "type": "commonjs",
-  "files": ["lib", "build-info.json"],
+  "files": [
+    "lib",
+    "build-info.json"
+  ],
   "exports": {
     "./sharp.node": "./lib/sharp-linux-x64.node",
     "./package": "./package.json"
@@ -18,7 +21,17 @@
   "engines": {
     "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
   },
-  "os": ["linux"],
-  "cpu": ["x64"],
-  "libc": ["glibc"]
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [global-libvips]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested tarball to public npm using OIDC
+        type: boolean
+        default: false
+        required: true
 
 permissions:
   contents: read
@@ -92,3 +98,32 @@ jobs:
         run: |
           export SHARP_GLOBAL_LIBVIPS_TARBALL="$(find "$GITHUB_WORKSPACE/downloaded" -maxdepth 1 -name '*.tgz' -print)"
           node --test test/global-libvips.test.cjs
+
+  publish:
+    name: Publish verified artifact to public npm
+    needs: [build, smoke]
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publish &&
+      github.repository == 'shrinktofit/sharp' &&
+      github.ref == 'refs/heads/global-libvips'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.3.1'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: linux-x64-global-libvips
+          path: downloaded
+      - name: Verify tested artifact checksum
+        working-directory: downloaded
+        run: sha256sum -c SHA256SUMS
+      - name: Publish the tested tarball
+        working-directory: downloaded
+        run: npm publish ./*.tgz --access public --registry https://registry.npmjs.org/
